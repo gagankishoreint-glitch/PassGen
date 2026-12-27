@@ -1,0 +1,2 @@
+# Tkinter is part of the Python standard library (may need python3-tk on Debian/Ubuntu).
+# The generation logic has no third-party dependencies.
