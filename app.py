@@ -1,94 +1,15 @@
-import random
-import secrets
-import string
+"""PassGen desktop application.
+
+Tkinter front-end around the pure generation logic in :mod:`generators`.
+"""
+
+from __future__ import annotations
+
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from generators import generate_diceware, generate_gagu, generate_random
 
-# Core Configuration & Algorithms (Preserved from your original code)
-
-SPECIAL_CHARACTERS = [
-    "!",
-    "@",
-    "#",
-    "$",
-    "%",
-    "^",
-    "&",
-    "*",
-    "`",
-    "~",
-    "/",
-    "?",
-    "-",
-]
-GAGU_ALGORITHM = ("reverse", "skip", "change-to-special_characters")
-
-
-def generate_diceware(num_words):
-    """Algorithm 1: Diceware generator loading from dice.txt"""
-    dice_map = {}
-    try:
-        with open("dice.txt", "r") as file:
-            for line in file:
-                parts = line.split()
-                if len(parts) == 2:
-                    dice_map[parts[0]] = parts[1]
-    except FileNotFoundError:
-        return None, "Error: 'dice.txt' file was not found in this folder!"
-
-    if not dice_map:
-        return None, "Error: 'dice.txt' is empty or invalid."
-
-    password_pieces = []
-    for _ in range(num_words):
-        five_digit_roll = "".join(secrets.choice("123456") for _ in range(5))
-        matched_word = dice_map.get(five_digit_roll, "word")
-        password_pieces.append(matched_word)
-
-    return "-".join(password_pieces), None
-
-
-def generate_gagu(keywords):
-    """Algorithm 2: GAGU generator using user-provided keywords"""
-    password_divided = []
-    valid_keywords = 0
-
-    for keyword in keywords:
-        keyword = keyword.strip()
-        if not keyword or len(keyword) <= 2:
-            continue
-
-        valid_keywords += 1
-        action = random.choice(GAGU_ALGORITHM)
-
-        if action == "reverse":
-            password_divided.append(keyword[::-1])
-        elif action == "skip":
-            continue
-        elif action == "change-to-special_characters":
-            password_divided.append(random.choice(SPECIAL_CHARACTERS))
-
-    if valid_keywords == 0:
-        return None, "Please enter keywords longer than 2 characters!"
-
-    return "".join(password_divided), None
-
-
-def generate_random(length, include_spec, custom_spec):
-    """Algorithm 3: Standard random generator with custom specials"""
-    string_set = string.ascii_letters + string.digits
-
-    if include_spec:
-        if custom_spec.strip():
-            string_set += custom_spec.strip()
-        else:
-            string_set += "".join(SPECIAL_CHARACTERS)
-
-    password_pieces = [secrets.choice(string_set) for _ in range(length)]
-    return "".join(password_pieces), None
-
-# Tkinter Graphical User Interface
 
 class PasswordApp:
 
@@ -113,7 +34,7 @@ class PasswordApp:
         )
         header.pack(pady=12)
 
-        #setup of tab
+        # setup of tab
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(padx=15, pady=5, fill="both", expand=True)
 
@@ -146,7 +67,7 @@ class PasswordApp:
         )
         copy_btn.pack(fill="x")
 
-    #Tab 1 Setup: Diceware
+    # Tab 1 Setup: Diceware
     def _setup_diceware_tab(self):
         ttk.Label(
             self.tab_diceware,
@@ -177,7 +98,7 @@ class PasswordApp:
         )
         gen_btn.pack(fill="x", pady=10)
 
-    # Tab 2 Setup: GAGU Algo 
+    # Tab 2 Setup: GAGU Algo
     def _setup_gagu_tab(self):
         ttk.Label(
             self.tab_gagu,
